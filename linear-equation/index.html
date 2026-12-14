@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直線方程 y = mx + c</title>
+<style>
+  :root{
+    --blue:#1565c0; --blue-d:#0d3f80; --orange:#e65100; --ink:#1f2933;
+    --panel:#f5f7fb; --line:#d5dbe5; --accent:#fff3e0; --green:#2e7d32; --green-bg:#e8f5e9;
+    --target:#263238;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Noto Sans CJK HK",sans-serif;
+    color:var(--ink); background:#fff; font-size:24px;
+    display:flex; flex-direction:column; height:100vh; overflow:hidden;
+  }
+  header{display:flex; align-items:center; gap:18px; padding:14px 28px 8px; flex-wrap:wrap}
+  h1{margin:0; font-size:36px; white-space:nowrap}
+  h1 .f{font-family:"Cambria Math","XITS Math","XITS","Times New Roman","Noto Serif CJK TC",serif; font-style:normal}
+  .modeSwitch{display:flex; gap:8px; margin-left:8px}
+  .modeBtn{
+    font:inherit; font-size:26px; font-weight:700; padding:10px 22px; border-radius:14px;
+    border:3px solid #455a75; background:#fff; color:#455a75; cursor:pointer;
+  }
+  .modeBtn.active{background:#455a75; color:#fff}
+  .tabs{display:flex; gap:14px; margin-left:auto; flex-wrap:wrap}
+  .tab{
+    font:inherit; font-size:28px; font-weight:700; padding:12px 26px; border-radius:14px;
+    border:3px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer;
+  }
+  .tab.active{background:var(--blue); color:#fff}
+  .qSelect{
+    font:inherit; font-size:24px; font-weight:700; padding:10px 16px; border-radius:12px;
+    border:3px solid var(--blue); background:#fff; color:var(--blue-d); min-width:220px; max-width:420px;
+  }
+  main{flex:1; display:grid; grid-template-columns:minmax(0,1fr) 560px; gap:20px; padding:6px 28px 20px; min-height:0}
+  #graphWrap{display:flex; align-items:center; justify-content:center; min-height:0; min-width:0}
+  svg#graph{width:100%; height:100%; max-height:100%; display:block}
+  aside{display:flex; flex-direction:column; gap:14px; min-height:0; overflow:auto}
+  .card{background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:18px 22px}
+  .eq{
+    font-family:"Cambria Math","XITS Math","XITS","Times New Roman","Noto Serif CJK TC",serif; font-size:58px; text-align:center;
+    background:#fff; border:3px solid var(--blue); border-radius:18px; padding:12px 10px; color:var(--blue-d);
+    white-space:nowrap;
+  }
+  .eq.matched{border-color:var(--green); color:var(--green); background:var(--green-bg)}
+  .eq i{font-style:italic}
+  .row{margin-top:4px}
+  .row + .row{margin-top:18px; padding-top:14px; border-top:2px dashed var(--line)}
+  .lbl{display:flex; align-items:baseline; justify-content:space-between; font-size:28px; font-weight:700}
+  .lbl .val{font-family:"Cambria Math","XITS Math","XITS","Times New Roman","Noto Serif CJK TC",serif; font-size:40px; font-weight:700}
+  .tag{display:inline-block; font-size:20px; font-weight:700; border-radius:10px; padding:3px 12px; margin-left:10px; vertical-align:middle}
+  .tag.fixed{background:#e3e9f3; color:#455a75; border:2px solid #b6c2d6}
+  .tag.change{background:var(--accent); color:var(--orange); border:2px solid #ffcc80}
+  .tag.free{background:#e3f2fd; color:var(--blue); border:2px solid #90caf9}
+  .ctrl{display:flex; align-items:center; gap:14px; margin-top:10px}
+  .btn{
+    font:inherit; font-size:40px; font-weight:700; width:76px; height:70px; line-height:1;
+    border-radius:14px; border:3px solid var(--blue); background:#fff; color:var(--blue); cursor:pointer; flex:none;
+  }
+  .btn:active{background:#e3f2fd}
+  input[type=range]{flex:1; height:56px; -webkit-appearance:none; appearance:none; background:transparent; margin:0; min-width:0}
+  input[type=range]::-webkit-slider-runnable-track{height:16px; border-radius:8px; background:#cfd8e6; border:1px solid #b0bccf}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:50px; height:50px; border-radius:50%; background:var(--blue); border:4px solid #fff; box-shadow:0 0 0 3px var(--blue); margin-top:-18px; cursor:pointer}
+  input[type=range]::-moz-range-track{height:16px; border-radius:8px; background:#cfd8e6}
+  input[type=range]::-moz-range-thumb{width:46px; height:46px; border-radius:50%; background:var(--blue); border:4px solid #fff}
+  .fixedCtrl .btn{width:60px;height:56px;font-size:32px;border-color:#7b8aa3;color:#455a75}
+  .fixedCtrl input[type=range]{height:44px}
+  .fixedCtrl input[type=range]::-webkit-slider-runnable-track{height:10px}
+  .fixedCtrl input[type=range]::-webkit-slider-thumb{width:36px;height:36px;margin-top:-14px;background:#7b8aa3;box-shadow:0 0 0 2px #7b8aa3}
+  .scale{display:flex; justify-content:space-between; font-size:20px; color:#5b6777; padding:0 96px 0 96px; margin-top:-4px}
+  .fixedCtrl + .scale{padding:0 80px}
+  .info{font-size:26px; line-height:1.5}
+  .info .pt{font-family:"Cambria Math","XITS Math","XITS","Times New Roman","Noto Serif CJK TC",serif; color:#c62828; font-weight:700}
+  .trailLbl{display:flex; align-items:center; gap:12px; font-size:24px; cursor:pointer; user-select:none}
+  .trailLbl input{width:30px;height:30px}
+  .reset{font:inherit; font-size:24px; padding:10px 22px; border-radius:12px; border:2px solid #9aa6b8; background:#fff; cursor:pointer; margin-left:auto}
+  .bottom{display:flex; align-items:center; gap:12px}
+  .mi{font-family:"Cambria Math","XITS Math","XITS","Times New Roman","Noto Serif CJK TC",serif; font-style:italic}
+  .prompt{font-size:24px; line-height:1.45; color:#334155}
+  .prompt .hint{display:block; margin-top:8px; font-size:22px; color:#64748b}
+  .matchBanner{
+    display:none; font-size:28px; font-weight:700; text-align:center; padding:14px 16px;
+    border-radius:16px; background:var(--green-bg); color:var(--green); border:3px solid var(--green);
+  }
+  .matchBanner.show{display:block}
+  .legend{display:flex; gap:18px; flex-wrap:wrap; font-size:22px; align-items:center}
+  .legend .sw{display:inline-block; width:36px; height:0; border-top:5px solid; margin-right:8px; vertical-align:middle}
+  .legend .sw.target{border-top-style:dashed; border-color:var(--target)}
+  .legend .sw.mine{border-color:var(--blue)}
+  .hidden{display:none !important}
+  @media (max-height: 960px){
+    header{padding:8px 24px 4px}
+    h1{font-size:32px}
+    .tab,.modeBtn{font-size:24px; padding:8px 20px}
+    .qSelect{font-size:22px}
+    main{padding:4px 24px 14px}
+    aside{gap:10px}
+    .card{padding:12px 18px}
+    .eq{font-size:48px; padding:8px 10px}
+    .row + .row{margin-top:12px; padding-top:10px}
+    .btn{height:62px}
+    input[type=range]{height:48px}
+  }
+  @media (max-height: 800px){
+    .eq{font-size:42px; padding:4px 10px}
+    .lbl{font-size:24px}
+    .lbl .val{font-size:34px}
+    .btn{width:62px;height:54px;font-size:34px}
+    input[type=range]{height:42px}
+    .fixedCtrl .btn{height:46px}
+    .info,.prompt{font-size:22px}
+    aside{gap:8px}
+    .card{padding:8px 16px}
+  }
+  @media (max-height: 740px){
+    header{padding:4px 20px 2px}
+    h1{font-size:28px}
+    .tab,.modeBtn{font-size:22px; padding:6px 16px}
+    main{padding:2px 20px 8px}
+    .eq{font-size:36px}
+    .btn{height:48px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>直線方程 <span class="f"><i>y</i> = <i>mx</i> + <i>c</i></span></h1>
+  <div class="modeSwitch" role="group" aria-label="模式">
+    <button class="modeBtn active" id="modeTeach" type="button">教學</button>
+    <button class="modeBtn" id="modeStudent" type="button">學生</button>
+  </div>
+  <div class="tabs" id="teachTabs" role="tablist">
+    <button class="tab active" id="tab1" data-mode="c" type="button">固定 <span class="mi">m</span>，改變 <span class="mi">c</span></button>
+    <button class="tab" id="tab2" data-mode="m" type="button">固定 <span class="mi">c</span>，改變 <span class="mi">m</span></button>
+  </div>
+  <div class="tabs hidden" id="studentTabs">
+    <label for="qPick" class="hidden">題目</label>
+    <select class="qSelect" id="qPick" aria-label="選擇題目"></select>
+  </div>
+</header>
+<main>
+  <div id="graphWrap">
+    <svg id="graph" viewBox="0 0 900 900" xmlns="http://www.w3.org/2000/svg" aria-label="坐標平面"></svg>
+  </div>
+  <aside>
+    <div class="eq" id="eq"></div>
+    <div class="matchBanner" id="matchBanner">兩線重合。你的方程是 <span id="matchEq"></span></div>
+
+    <div class="card hidden" id="promptCard">
+      <div class="prompt" id="promptText"></div>
+      <div class="legend" style="margin-top:10px">
+        <span><span class="sw target"></span>目標直線</span>
+        <span><span class="sw mine"></span>你的直線</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" id="changeRow">
+        <div class="lbl"><span id="changeName"></span><span class="val" id="changeVal"></span></div>
+        <div class="ctrl" id="changeCtrl">
+          <button class="btn" id="chgMinus" aria-label="減小" type="button">−</button>
+          <input type="range" id="chgSlider">
+          <button class="btn" id="chgPlus" aria-label="增大" type="button">+</button>
+        </div>
+        <div class="scale" id="chgScale"><span></span><span>0</span><span></span></div>
+      </div>
+      <div class="row" id="fixedRow">
+        <div class="lbl"><span id="fixedName"></span><span class="val" id="fixedVal"></span></div>
+        <div class="ctrl fixedCtrl" id="fixedCtrl">
+          <button class="btn" id="fixMinus" aria-label="減小" type="button">−</button>
+          <input type="range" id="fixSlider">
+          <button class="btn" id="fixPlus" aria-label="增大" type="button">+</button>
+        </div>
+        <div class="scale" id="fixScale"><span></span><span>0</span><span></span></div>
+      </div>
+    </div>
+
+    <div class="card info">
+      <span class="pt">●</span> <span class="mi">y</span> 軸截距：<span class="pt" id="intercept">(0, 0)</span>
+    </div>
+
+    <div class="bottom">
+      <label class="trailLbl" id="trailWrap"><input type="checkbox" id="trailOn" checked> 顯示之前位置（淡色）</label>
+      <button class="reset" id="reset" type="button">重設</button>
+    </div>
+  </aside>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var R = 10;
+  var SIZE = 900, PAD = 50;
+  var U = (SIZE - 2*PAD) / (2*R);
+  var MINUS = "\u2212";
+  function sx(x){ return SIZE/2 + x*U; }
+  function sy(y){ return SIZE/2 - y*U; }
+
+  var P = {
+    m: {min:-5, max:5, step:0.5},
+    c: {min:-8, max:8, step:0.5}
+  };
+  // uiMode: "teach" | "student"
+  // teachParamMode: "c" (m fixed, c changes) | "m" (c fixed, m changes)
+  var state = { uiMode:"teach", mode:"c", m:1, c:2, qId:"1P", matched:false };
+  var DEFAULT = { c:{m:1, c:2}, m:{m:1, c:1} };
+  var STUDENT_START = {m:0, c:0};
+  var trail = [];
+  var pending = null;
+
+  // Targets from 15/12 Day 6 worksheet (build_ws.py)
+  var QUESTIONS = [
+    {id:"1P", label:"第 1 題　直線 P",
+      prompt:"直線 <span class=\"mi\">P</span> 與直線 <span class=\"mi\">Q</span> 的斜率相同，且通過 (0, 2)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。<span class=\"hint\">題目還要求你比較兩條直線，並解釋答案；這裏只協助你找出方程。</span>",
+      m:1, c:2, marks:[{x:0,y:2,label:"(0, 2)"}]},
+    {id:"1Q", label:"第 1 題　直線 Q",
+      prompt:"直線 <span class=\"mi\">Q</span> 與直線 <span class=\"mi\">P</span> 的斜率相同，且通過 (0, −1)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。<span class=\"hint\">題目還要求你比較兩條直線，並解釋答案；這裏只協助你找出方程。</span>",
+      m:1, c:-1, marks:[{x:0,y:-1,label:"(0, −1)"}]},
+    {id:"2R", label:"第 2 題　直線 R",
+      prompt:"直線 <span class=\"mi\">R</span> 與直線 <span class=\"mi\">S</span> 的 <span class=\"mi\">y</span> 截距相同，交於 (0, 1)，且直線 <span class=\"mi\">R</span> 向右上方延伸。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。<span class=\"hint\">題目還要求你比較兩條直線，並解釋答案；這裏只協助你找出方程。</span>",
+      m:2, c:1, marks:[{x:0,y:1,label:"(0, 1)"}]},
+    {id:"2S", label:"第 2 題　直線 S",
+      prompt:"直線 <span class=\"mi\">S</span> 與直線 <span class=\"mi\">R</span> 的 <span class=\"mi\">y</span> 截距相同，交於 (0, 1)，且直線 <span class=\"mi\">S</span> 向右下方延伸。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。<span class=\"hint\">題目還要求你比較兩條直線，並解釋答案；這裏只協助你找出方程。</span>",
+      m:-1, c:1, marks:[{x:0,y:1,label:"(0, 1)"}]},
+    {id:"3a", label:"第 3 題 (a)",
+      prompt:"直線通過 (0, 2) 和 (2, 4)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:1, c:2, marks:[{x:0,y:2,label:"(0, 2)"},{x:2,y:4,label:"(2, 4)"}]},
+    {id:"3b", label:"第 3 題 (b)",
+      prompt:"直線通過 (0, 1) 和 (1, 3)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:2, c:1, marks:[{x:0,y:1,label:"(0, 1)"},{x:1,y:3,label:"(1, 3)"}]},
+    {id:"4a", label:"第 4 題 (a)",
+      prompt:"直線通過 (0, 3) 和 (1, 2)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:-1, c:3, marks:[{x:0,y:3,label:"(0, 3)"},{x:1,y:2,label:"(1, 2)"}]},
+    {id:"4b", label:"第 4 題 (b)",
+      prompt:"直線通過 (0, 4) 和 (2, 2)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:-1, c:4, marks:[{x:0,y:4,label:"(0, 4)"},{x:2,y:2,label:"(2, 2)"}]},
+    {id:"4c", label:"第 4 題 (c)",
+      prompt:"直線通過 (0, 2) 和 (2, −2)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:-2, c:2, marks:[{x:0,y:2,label:"(0, 2)"},{x:2,y:-2,label:"(2, −2)"}]},
+    {id:"5a", label:"第 5 題 (a)",
+      prompt:"直線通過 (0, 4) 和 (2, 2)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:-1, c:4, marks:[{x:0,y:4,label:"(0, 4)"},{x:2,y:2,label:"(2, 2)"}]},
+    {id:"5b", label:"第 5 題 (b)",
+      prompt:"直線通過 (0, 4) 和 (1, 2)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:-2, c:4, marks:[{x:0,y:4,label:"(0, 4)"},{x:1,y:2,label:"(1, 2)"}]},
+    {id:"7", label:"第 7 題",
+      prompt:"直線的斜率是 1，且通過點 (2, 5)。請加減 <span class=\"mi\">m</span> 和 <span class=\"mi\">c</span>，令你的直線與目標直線重合。",
+      m:1, c:3, marks:[{x:2,y:5,label:"(2, 5)"}]}
+  ];
+  var QMAP = {};
+  QUESTIONS.forEach(function(q){ QMAP[q.id] = q; });
+
+  var svg = document.getElementById("graph");
+  var NS = "http://www.w3.org/2000/svg";
+  function el(tag, attrs, parent){
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    (parent||svg).appendChild(e);
+    return e;
+  }
+
+  el("defs").innerHTML =
+    '<clipPath id="plotClip"><rect x="'+sx(-R)+'" y="'+sy(R)+'" width="'+(2*R*U)+'" height="'+(2*R*U)+'"/></clipPath>' +
+    '<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
+    '<path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker>';
+  var gGrid = el("g", {}), gAxes = el("g", {}), gTrail = el("g", {"clip-path":"url(#plotClip)"}),
+      gTarget = el("g", {"clip-path":"url(#plotClip)"}), gLine = el("g", {"clip-path":"url(#plotClip)"}), gPts = el("g", {});
+  for (var i=-R;i<=R;i++){
+    var major = (i % 5 === 0);
+    el("line",{x1:sx(i),y1:sy(-R),x2:sx(i),y2:sy(R),stroke: major?"#cfd6e0":"#e8ecf2","stroke-width":major?1.6:1}, gGrid);
+    el("line",{x1:sx(-R),y1:sy(i),x2:sx(R),y2:sy(i),stroke: major?"#cfd6e0":"#e8ecf2","stroke-width":major?1.6:1}, gGrid);
+  }
+  el("line",{x1:sx(-R)-18,y1:sy(0),x2:sx(R)+22,y2:sy(0),stroke:"#222","stroke-width":3,"marker-end":"url(#arr)"}, gAxes);
+  el("line",{x1:sx(0),y1:sy(-R)+18,x2:sx(0),y2:sy(R)-22,stroke:"#222","stroke-width":3,"marker-end":"url(#arr)"}, gAxes);
+  function tickText(x,y,t,anchor){
+    var e = el("text",{x:x,y:y,"text-anchor":anchor||"middle","font-size":20,fill:"#333",
+      "font-family":"Cambria Math, XITS Math, XITS, Times New Roman, Noto Serif CJK TC, serif"}, gAxes);
+    e.textContent = t;
+  }
+  for (var k=-R;k<=R;k++){
+    if (k===0) continue;
+    el("line",{x1:sx(k),y1:sy(0)-6,x2:sx(k),y2:sy(0)+6,stroke:"#222","stroke-width":2}, gAxes);
+    el("line",{x1:sx(0)-6,y1:sy(k),x2:sx(0)+6,y2:sy(k),stroke:"#222","stroke-width":2}, gAxes);
+    var lab = (k<0? MINUS : "") + Math.abs(k);
+    tickText(sx(k), sy(0)+32, lab);
+    tickText(sx(0)-12, sy(k)+7, lab, "end");
+  }
+  var o = el("text",{x:sx(0)-9,y:sy(0)+25,"text-anchor":"end","font-size":24,fill:"#222","font-style":"italic",
+      "font-family":"Cambria Math, XITS Math, XITS, Times New Roman, Noto Serif CJK TC, serif"}, gAxes); o.textContent="O";
+  var xl = el("text",{x:sx(R)+30,y:sy(0)+10,"font-size":32,"font-style":"italic",fill:"#222",
+      "font-family":"Cambria Math, XITS Math, XITS, Times New Roman, Noto Serif CJK TC, serif"}, gAxes); xl.textContent="x";
+  var yl = el("text",{x:sx(0)+12,y:sy(R)-26,"font-size":32,"font-style":"italic",fill:"#222",
+      "font-family":"Cambria Math, XITS Math, XITS, Times New Roman, Noto Serif CJK TC, serif"}, gAxes); yl.textContent="y";
+
+  function clipLine(m,c){
+    var pts = [];
+    function add(x,y){
+      if (x < -R-1e-9 || x > R+1e-9 || y < -R-1e-9 || y > R+1e-9) return;
+      for (var j=0;j<pts.length;j++) if (Math.abs(pts[j][0]-x)<1e-9 && Math.abs(pts[j][1]-y)<1e-9) return;
+      pts.push([x,y]);
+    }
+    add(-R, m*(-R)+c); add(R, m*R+c);
+    if (Math.abs(m) > 1e-12){ add((-R-c)/m, -R); add((R-c)/m, R); }
+    if (pts.length < 2) return null;
+    return [pts[0][0],pts[0][1],pts[1][0],pts[1][1]];
+  }
+  function fmtNum(v){
+    var s = (Math.round(Math.abs(v)*100)/100).toString();
+    return (v < 0 ? MINUS : "") + s;
+  }
+  function eqHTML(m,c){
+    var s = "<i>y</i> = ";
+    if (m === 0){
+      s += fmtNum(c);
+    } else {
+      var am = Math.abs(m);
+      if (m < 0) s += MINUS;
+      s += (am === 1 ? "" : fmtNum(am)) + "<i>x</i>";
+      if (c !== 0) s += (c < 0 ? " " + MINUS + " " : " + ") + fmtNum(Math.abs(c));
+    }
+    return s;
+  }
+
+  function drawLine(m,c,attrs,parent){
+    var s = clipLine(m,c);
+    if (!s) return null;
+    var a = {x1:sx(s[0]), y1:sy(s[1]), x2:sx(s[2]), y2:sy(s[3])};
+    for (var k in attrs) a[k]=attrs[k];
+    return el("line", a, parent);
+  }
+
+  function currentQuestion(){ return QMAP[state.qId]; }
+
+  function isMatched(){
+    if (state.uiMode !== "student") return false;
+    var q = currentQuestion();
+    if (!q) return false;
+    return Math.abs(state.m - q.m) < 1e-9 && Math.abs(state.c - q.c) < 1e-9;
+  }
+
+  function render(){
+    var m = state.m, c = state.c;
+    gTrail.innerHTML = ""; gTarget.innerHTML = ""; gLine.innerHTML = ""; gPts.innerHTML = "";
+    var showTrail = document.getElementById("trailOn").checked && state.uiMode === "teach";
+    if (showTrail){
+      trail.forEach(function(t, idx){
+        var op = 0.18 + 0.14*(idx+1)/trail.length;
+        drawLine(t.m, t.c, {stroke:"#1565c0","stroke-width":4,"stroke-opacity":op.toFixed(2),"stroke-dasharray":"14 10"}, gTrail);
+      });
+    }
+
+    state.matched = isMatched();
+
+    if (state.uiMode === "student"){
+      var q = currentQuestion();
+      if (q){
+        drawLine(q.m, q.c, {
+          stroke:"#263238","stroke-width":6,"stroke-linecap":"round",
+          "stroke-dasharray":"18 12", id:"targetLine"
+        }, gTarget);
+        (q.marks||[]).forEach(function(mk){
+          if (mk.x < -R || mk.x > R || mk.y < -R || mk.y > R) return;
+          el("circle",{cx:sx(mk.x),cy:sy(mk.y),r:10,fill:"#455a75",stroke:"#fff","stroke-width":3}, gPts);
+          var ty = sy(mk.y) + (mk.y >= 0 ? -16 : 34);
+          var tx = sx(mk.x) + (mk.x >= 0 ? 18 : -18);
+          var ta = mk.x >= 0 ? "start" : "end";
+          var t = el("text",{x:tx, y:ty, "text-anchor":ta, "font-size":26, fill:"#37474f","font-weight":"700",
+            "font-family":"Cambria Math, XITS Math, XITS, Times New Roman, Noto Serif CJK TC, serif",
+            stroke:"#fff","stroke-width":5,"paint-order":"stroke"}, gPts);
+          t.textContent = mk.label;
+        });
+      }
+    }
+
+    var L = drawLine(m, c, {stroke:"#1565c0","stroke-width":7,"stroke-linecap":"round"}, gLine);
+    if (L){ L.id = "mainLine"; L.setAttribute("data-m", m); L.setAttribute("data-c", c); }
+
+    if (c >= -R && c <= R){
+      el("circle",{cx:sx(0),cy:sy(c),r:12,fill:"#d32f2f",stroke:"#fff","stroke-width":3,id:"interceptPt","data-c":c}, gPts);
+      var t = el("text",{x:sx(0)+22, y:sy(c) + (c>=0 ? -16 : 36), "font-size":30, fill:"#c62828","font-weight":"700",
+        "font-family":"Cambria Math, XITS Math, XITS, Times New Roman, Noto Serif CJK TC, serif",
+        stroke:"#fff","stroke-width":6,"paint-order":"stroke"}, gPts);
+      t.textContent = "(0, " + fmtNum(c) + ")";
+    }
+
+    var eqEl = document.getElementById("eq");
+    eqEl.innerHTML = eqHTML(m,c);
+    eqEl.classList.toggle("matched", state.matched);
+    document.getElementById("intercept").textContent = "(0, " + fmtNum(c) + ")";
+
+    var banner = document.getElementById("matchBanner");
+    if (state.matched){
+      banner.classList.add("show");
+      document.getElementById("matchEq").innerHTML = eqHTML(m,c);
+    } else {
+      banner.classList.remove("show");
+    }
+  }
+
+  var chgSlider = document.getElementById("chgSlider"), fixSlider = document.getElementById("fixSlider");
+  function setupSlider(s, key){
+    s.min = P[key].min; s.max = P[key].max; s.step = P[key].step;
+  }
+  function syncControls(){
+    var student = state.uiMode === "student";
+    document.getElementById("modeTeach").classList.toggle("active", !student);
+    document.getElementById("modeStudent").classList.toggle("active", student);
+    document.getElementById("teachTabs").classList.toggle("hidden", student);
+    document.getElementById("studentTabs").classList.toggle("hidden", !student);
+    document.getElementById("promptCard").classList.toggle("hidden", !student);
+    document.getElementById("trailWrap").classList.toggle("hidden", student);
+
+    if (student){
+      document.getElementById("fixedCtrl").classList.remove("fixedCtrl");
+      setupSlider(chgSlider, "m");
+      setupSlider(fixSlider, "c");
+      chgSlider.value = state.m;
+      fixSlider.value = state.c;
+      document.getElementById("changeName").innerHTML = '斜率 <span class="mi">m</span><span class="tag free">可調</span>';
+      document.getElementById("fixedName").innerHTML  = '<span class="mi">y</span> 軸截距 <span class="mi">c</span><span class="tag free">可調</span>';
+      document.getElementById("changeVal").textContent = "m = " + fmtNum(state.m);
+      document.getElementById("fixedVal").textContent  = "c = " + fmtNum(state.c);
+      document.getElementById("chgScale").children[0].textContent = fmtNum(P.m.min);
+      document.getElementById("chgScale").children[2].textContent = fmtNum(P.m.max);
+      document.getElementById("fixScale").children[0].textContent = fmtNum(P.c.min);
+      document.getElementById("fixScale").children[2].textContent = fmtNum(P.c.max);
+      var q = currentQuestion();
+      if (q) document.getElementById("promptText").innerHTML = q.prompt;
+    } else {
+      document.getElementById("fixedCtrl").classList.add("fixedCtrl");
+      var mode = state.mode;
+      var chgKey = mode;
+      var fixKey = mode === "c" ? "m" : "c";
+      setupSlider(chgSlider, chgKey); setupSlider(fixSlider, fixKey);
+      chgSlider.value = state[chgKey]; fixSlider.value = state[fixKey];
+      var nameOf = {m:'斜率 <span class="mi">m</span>', c:'<span class="mi">y</span> 軸截距 <span class="mi">c</span>'};
+      document.getElementById("changeName").innerHTML = nameOf[chgKey] + '<span class="tag change">改變</span>';
+      document.getElementById("fixedName").innerHTML  = nameOf[fixKey] + '<span class="tag fixed">固定</span>';
+      document.getElementById("changeVal").textContent = chgKey + " = " + fmtNum(state[chgKey]);
+      document.getElementById("fixedVal").textContent  = fixKey + " = " + fmtNum(state[fixKey]);
+      document.getElementById("chgScale").children[0].textContent = fmtNum(P[chgKey].min);
+      document.getElementById("chgScale").children[2].textContent = fmtNum(P[chgKey].max);
+      document.getElementById("fixScale").children[0].textContent = fmtNum(P[fixKey].min);
+      document.getElementById("fixScale").children[2].textContent = fmtNum(P[fixKey].max);
+      document.getElementById("tab1").classList.toggle("active", mode === "c");
+      document.getElementById("tab2").classList.toggle("active", mode === "m");
+    }
+  }
+
+  function roundStep(v, step){ return Math.round(v/step)*step; }
+  function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+
+  function beginChange(){ if (pending === null) pending = {m:state.m, c:state.c}; }
+  function commitChange(){
+    if (pending === null) return;
+    if (state.uiMode === "teach"){
+      var key = state.mode;
+      if (pending[key] !== state[key]){
+        trail.push(pending);
+        if (trail.length > 4) trail.shift();
+      }
+    }
+    pending = null;
+    render();
+  }
+  function setParam(key, v, isChangingParam){
+    v = clamp(roundStep(v, P[key].step), P[key].min, P[key].max);
+    if (state.uiMode === "teach" && isChangingParam) beginChange();
+    if (state.uiMode === "teach" && !isChangingParam && state[key] !== v){ trail = []; }
+    state[key] = v;
+    syncControls(); render();
+  }
+
+  chgSlider.addEventListener("input", function(){
+    if (state.uiMode === "student") setParam("m", parseFloat(chgSlider.value), true);
+    else setParam(state.mode, parseFloat(chgSlider.value), true);
+  });
+  chgSlider.addEventListener("change", commitChange);
+  chgSlider.addEventListener("pointerup", commitChange);
+  chgSlider.addEventListener("keyup", commitChange);
+  fixSlider.addEventListener("input", function(){
+    if (state.uiMode === "student") setParam("c", parseFloat(fixSlider.value), false);
+    else setParam(state.mode === "c" ? "m" : "c", parseFloat(fixSlider.value), false);
+  });
+  fixSlider.addEventListener("change", function(){ if (state.uiMode === "student") render(); });
+  fixSlider.addEventListener("pointerup", function(){ if (state.uiMode === "student") render(); });
+
+  function stepBtn(which, dir){
+    if (state.uiMode === "student"){
+      var key = which === "chg" ? "m" : "c";
+      setParam(key, state[key] + dir*P[key].step, which === "chg");
+      return;
+    }
+    var key2 = which === "chg" ? state.mode : (state.mode === "c" ? "m" : "c");
+    setParam(key2, state[key2] + dir*P[key2].step, which === "chg");
+    if (which === "chg") commitChange();
+  }
+  document.getElementById("chgMinus").onclick = function(){ stepBtn("chg",-1); };
+  document.getElementById("chgPlus").onclick  = function(){ stepBtn("chg",+1); };
+  document.getElementById("fixMinus").onclick = function(){ stepBtn("fix",-1); };
+  document.getElementById("fixPlus").onclick  = function(){ stepBtn("fix",+1); };
+
+  function setTeachMode(mode){
+    if (state.uiMode !== "teach") return;
+    if (mode === state.mode) return;
+    state.mode = mode; trail = []; pending = null;
+    state.m = DEFAULT[mode].m; state.c = DEFAULT[mode].c;
+    syncControls(); render();
+  }
+  document.getElementById("tab1").onclick = function(){ setTeachMode("c"); };
+  document.getElementById("tab2").onclick = function(){ setTeachMode("m"); };
+
+  function fillQuestionSelect(){
+    var sel = document.getElementById("qPick");
+    sel.innerHTML = "";
+    QUESTIONS.forEach(function(q){
+      var opt = document.createElement("option");
+      opt.value = q.id; opt.textContent = q.label;
+      sel.appendChild(opt);
+    });
+    sel.value = state.qId;
+  }
+  function loadQuestion(id){
+    if (!QMAP[id]) return;
+    state.qId = id;
+    state.m = STUDENT_START.m;
+    state.c = STUDENT_START.c;
+    trail = []; pending = null;
+    document.getElementById("qPick").value = id;
+    syncControls(); render();
+  }
+  document.getElementById("qPick").onchange = function(){
+    loadQuestion(document.getElementById("qPick").value);
+  };
+
+  function setUiMode(ui){
+    if (ui === state.uiMode) return;
+    state.uiMode = ui;
+    trail = []; pending = null;
+    if (ui === "teach"){
+      state.mode = "c";
+      state.m = DEFAULT.c.m; state.c = DEFAULT.c.c;
+    } else {
+      state.m = STUDENT_START.m; state.c = STUDENT_START.c;
+      if (!state.qId || !QMAP[state.qId]) state.qId = "1P";
+      document.getElementById("qPick").value = state.qId;
+    }
+    syncControls(); render();
+  }
+  document.getElementById("modeTeach").onclick = function(){ setUiMode("teach"); };
+  document.getElementById("modeStudent").onclick = function(){ setUiMode("student"); };
+
+  document.getElementById("trailOn").onchange = render;
+  document.getElementById("reset").onclick = function(){
+    trail = []; pending = null;
+    if (state.uiMode === "student"){
+      state.m = STUDENT_START.m; state.c = STUDENT_START.c;
+    } else {
+      state.m = DEFAULT[state.mode].m; state.c = DEFAULT[state.mode].c;
+    }
+    syncControls(); render();
+  };
+
+  document.addEventListener("keydown", function(e){
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) return;
+    if (e.key === "ArrowRight" || e.key === "ArrowUp"){ stepBtn("chg",+1); e.preventDefault(); }
+    if (e.key === "ArrowLeft"  || e.key === "ArrowDown"){ stepBtn("chg",-1); e.preventDefault(); }
+  });
+
+  // URL params for deep-link / screenshot: ?mode=student&q=1P&m=1&c=2
+  (function applyParams(){
+    try{
+      var sp = new URLSearchParams(location.search);
+      var mode = sp.get("mode");
+      var q = sp.get("q");
+      var m = sp.get("m");
+      var c = sp.get("c");
+      if (mode === "student"){
+        state.uiMode = "student";
+        if (q && QMAP[q]) state.qId = q;
+        state.m = (m !== null) ? parseFloat(m) : STUDENT_START.m;
+        state.c = (c !== null) ? parseFloat(c) : STUDENT_START.c;
+      } else if (mode === "teach"){
+        state.uiMode = "teach";
+        var tm = sp.get("tab");
+        if (tm === "m" || tm === "c") state.mode = tm;
+        state.m = (m !== null) ? parseFloat(m) : DEFAULT[state.mode].m;
+        state.c = (c !== null) ? parseFloat(c) : DEFAULT[state.mode].c;
+      }
+    }catch(e){}
+  })();
+
+  fillQuestionSelect();
+  syncControls(); render();
+
+  window.__linear = {
+    state: state, QUESTIONS: QUESTIONS, clipLine: clipLine, sx: sx, sy: sy,
+    setParam: setParam, commit: commitChange, setMode: setTeachMode, setUiMode: setUiMode,
+    loadQuestion: loadQuestion, eqHTML: eqHTML, isMatched: isMatched, render: render
+  };
+})();
+</script>
+</body>
+</html>
